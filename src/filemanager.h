@@ -19,6 +19,10 @@ public:
     explicit FileManager(QObject *parent = nullptr);
 
     Q_INVOKABLE void createDirectory(const QString &path);
+    // r7: mutlak yol icin (home prepend etmeden). Video cikti dizini outputPath ile
+    // AYNI kaynaktan (MoviesLocation) turetilip olusturulmali; eski createDirectory
+    // home-relative idi ve outputPath ile uyusmuyordu -> filesink patliyor, siyah kayit.
+    Q_INVOKABLE void createDirectoryAbsolute(const QString &path);
     Q_INVOKABLE void removeGStreamerCacheDirectory();
     Q_INVOKABLE QString getConfigFile();
 };

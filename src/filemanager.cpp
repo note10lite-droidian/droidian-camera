@@ -25,6 +25,16 @@ void FileManager::createDirectory(const QString &path) {
     }
 }
 
+// r7: mutlak yolu oldugu gibi olusturur (home prepend yok). Video kayit dizini
+// outputPath ile ayni MoviesLocation'dan turetilir; boylece filesink daima gecerli
+// bir dizine yazar (siyah kayit sorununun kok nedeni: dizin yoktu).
+void FileManager::createDirectoryAbsolute(const QString &path) {
+    QDir dir;
+    if (!path.isEmpty() && !dir.exists(path)) {
+        dir.mkpath(path);
+    }
+}
+
 void FileManager::removeGStreamerCacheDirectory() {
     QString homePath = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
     QString filePath = homePath + "/.cache/gstreamer-1.0/registry.aarch64.bin";

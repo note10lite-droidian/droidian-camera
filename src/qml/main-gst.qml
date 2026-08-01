@@ -12,6 +12,7 @@ import QtQuick.Controls 2.15
 import QtQuick.Window 2.12
 import QtGraphicalEffects 1.0
 import QtMultimedia 5.15
+import QtSensors 5.15
 import QtQuick.Layouts 1.15
 import Qt.labs.settings 1.0
 import Qt.labs.platform 1.1
@@ -109,14 +110,35 @@ ApplicationWindow {
         }
     }
 
+    OrientationSensor {
+        id: r7Orientation
+        active: true
+    }
+
     VideoOutput {
         id: viewfinder
         anchors.fill: parent
-        autoOrientation: true
+        // r7: QScreen bu compositor'da donuk -> Qt autoOrientation calismiyordu.
+        // autoOrientation kapali (donuste takilmayi onler) + yonelimi acikca
+        // iio-sensor-proxy'den (QtSensors) suruyoruz. Yatayda compositor pencereyi
+        // dondurunce video +90 fazla donuyordu; koda gore telafi ediyoruz.
+        autoOrientation: false
+        orientation: {
+            var o = r7Orientation.reading ? r7Orientation.reading.orientation : 1;
+            // orientation = -(compositor output transform); code=4(RightUp)
+            // olculen transform=270 -> orientation +90 iptal ediyor (deneyle dogrulandi).
+            if (o === 4) return 90;    // RightUp (yatay), transform 270
+            if (o === 3) return -90;   // LeftUp  (yatay), transform 90
+            if (o === 2) return 180;   // TopDown (ters dikey), transform 180
+            return 0;                  // TopUp (dikey) / tanimsiz
+        }  // r7 fix: video-yuzeyi yonelimi donuste sifirlanmiyordu (preview yatayda takili kaliyordu); sabit transform ile arayuzle simetrik doner, dikeyde videoflip 90r dik tutar
 
         filters: [
         CaptureFilter {
                 id: capturer
+                // r7: yakalanan fotoyu preview ile ayni aciyla dondur (yatay foto
+                // wide kaydolsun). Yon yanlissa QML'de -viewfinder.orientation yap.
+                rotation: -viewfinder.orientation   // r7: QImage rotasyonu (CW) VideoOutput (CCW) ile ters yonde; negatif esitler
             }
         ]
     }
@@ -159,11 +181,20 @@ ApplicationWindow {
             : backends[backendId].back
         videoOutput: viewfinder
         property var backendId: 0
-        property string outputPath: StandardPaths.writableLocation(StandardPaths.MoviesLocation).toString().replace("file://","") +
-                                            "/droidian-camera/video" + Qt.formatDateTime(new Date(), "yyyyMMdd_hhmmsszzz") + ".mkv"
+        // r7: video kayit dizini outputPath ile AYNI kaynaktan (MoviesLocation)
+        // turetilir ve olusturulur. Eski kod diri "/Videos/droidian-camera" (home-
+        // relative) olusturuyordu ama outputPath MoviesLocation kullaniyordu; XDG_
+        // VIDEOS_DIR="$HOME/" oldugundan MoviesLocation=home -> outputPath ~/droidian-
+        // camera'ya yaziyor, dizin yok -> filesink patliyor, siyah kayit.
+        property string videoDir: {
+            var m = StandardPaths.writableLocation(StandardPaths.MoviesLocation).toString().replace("file://","");
+            if (m.length > 0 && m.charAt(m.length - 1) === "/") m = m.substring(0, m.length - 1);
+            return m + "/droidian-camera";
+        }
+        property string outputPath: videoDir + "/video" + Qt.formatDateTime(new Date(), "yyyyMMdd_hhmmsszzz") + ".mkv"
 
         Component.onCompleted: {
-            fileManager.createDirectory("/Videos/droidian-camera");
+            fileManager.createDirectoryAbsolute(videoDir);
         }
 
         property var backends: [

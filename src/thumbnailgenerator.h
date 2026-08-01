@@ -33,6 +33,9 @@ private slots:
 private:
     QMediaPlayer m_mediaPlayer;
     QVideoProbe m_probe;
+    // r7: ilk kare(ler) siyah olabiliyor (kamera/encoder isinmasi); erken kareleri
+    // atlayip biraz ilerisinden thumbnail almak icin sayac.
+    int m_framesSeen = 0;
 };
 
 #endif // THUMBNAILGENERATOR_H

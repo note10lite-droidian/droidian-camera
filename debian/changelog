@@ -1,0 +1,71 @@
+droidian-camera (16+z1.1+git20240608103441.a0b51cd.next.production+r7rot8) bookworm; urgency=medium
+
+  * r7: video thumbnail siyah (asil kok neden). ThumbnailGenerator manuel
+    bits()+imageFormatFromPixelFormat kullaniyordu; decode edilen kare YUV oldugunda
+    Format_Invalid -> siyah QImage. QVideoFrame::image() ile degistirildi (capturefilter
+    ile ayni; YUV->RGB dogru donusum). GUNLUK G25.4.
+
+ -- Yunus Tan <yunus.tan@outlook.com.tr>  Sun, 26 Jul 2026 01:18:22 +0300
+
+droidian-camera (16+z1.1+git20240608103441.a0b51cd.next.production+r7rot7) bookworm; urgency=medium
+
+  * r7: video thumbnail siyah sorunu. ThumbnailGenerator videonun ilk karesini
+    aliyordu; ilk kare(ler) siyah (kamera/encoder isinmasi). Artik pozisyon >=500ms
+    veya >=15 kare gorulunce alinir (erken siyah kareler atlanir). GUNLUK G25.4.
+
+ -- Yunus Tan <yunus.tan@outlook.com.tr>  Sun, 26 Jul 2026 01:07:12 +0300
+
+droidian-camera (16+z1.1+git20240608103441.a0b51cd.next.production+r7rot6) bookworm; urgency=medium
+
+  * r7: video kayit siyah sorunu. Kayit dizini outputPath ile ayni MoviesLocation'dan
+    turetilip olusturuluyor (yeni FileManager.createDirectoryAbsolute). Eski kod
+    "/Videos/droidian-camera" (home-relative) olusturuyordu ama outputPath
+    MoviesLocation kullaniyordu; XDG_VIDEOS_DIR="$HOME/" oldugundan MoviesLocation=home,
+    ~/droidian-camera'ya yaziliyordu, dizin yoktu -> filesink patliyor, tum pipeline
+    error -> preview siyah + kayit bos. GUNLUK G25.4.
+
+ -- Yunus Tan <yunus.tan@outlook.com.tr>  Sun, 26 Jul 2026 00:52:55 +0300
+
+droidian-camera (16+z1.1+git20240608103441.a0b51cd.next.production+r7rot5) bookworm; urgency=medium
+
+  * r7: foto yakalama rotasyon isareti. r7rot4'te +viewfinder.orientation yatay
+    fotoyu 180 ters yapiyordu (QTransform CW, VideoOutput.orientation CCW - ters
+    yon). rotation = -viewfinder.orientation ile duzeltildi.
+
+ -- Yunus Tan <yunus.tan@outlook.com.tr>  Sun, 26 Jul 2026 00:31:13 +0300
+
+droidian-camera (16+z1.1+git20240608103441.a0b51cd.next.production+r7rot4) bookworm; urgency=medium
+
+  * r7: yatayda cekilen foto artik wide kaydolur. CaptureFilter'a rotation ozelligi
+    eklendi; yakalanan QImage preview ile ayni aciyla (viewfinder.orientation)
+    dondurulup kaydediliyor. Onceden filter kareyi VideoOutput.orientation'dan
+    (yalnizca goruntuleme) once aldigindan foto hep portrait cikiyordu.
+
+ -- Yunus Tan <yunus.tan@outlook.com.tr>  Sun, 26 Jul 2026 00:07:29 +0300
+
+droidian-camera (16+z1.1+git20240608103441.a0b51cd.next.production+r7rot3) bookworm; urgency=medium
+
+  * r7: yatay yonelim isaret duzeltmesi. r7rot2'de -90 yatayi 180 yapmisti; dogru
+    telafi orientation = -(compositor transform): code=4(RightUp,transform270)->+90,
+    code=3(LeftUp,transform90)->-90, code=2(TopDown)->180. Deneyle dogrulandi.
+
+ -- Yunus Tan <yunus.tan@outlook.com.tr>  Sat, 25 Jul 2026 23:54:43 +0300
+
+droidian-camera (16+z1.1+git20240608103441.a0b51cd.next.production+r7rot2) bookworm; urgency=medium
+
+  * r7: yatay yonelim telafisi. autoOrientation=false takilmayi cozdu ama yatayda
+    video +90 fazla donuyordu. QtSensors OrientationSensor (iio-sensor-proxy
+    backend, QScreen donuk oldugu icin) ile VideoOutput.orientation acikca
+    suruluyor: 3=LeftUp->90, 4=RightUp->-90, 2=TopDown->180, dikey->0. GUNLUK G25.3.
+
+ -- Yunus Tan <yunus.tan@outlook.com.tr>  Sat, 25 Jul 2026 23:44:11 +0300
+
+droidian-camera (16+z1.1+git20240608103441.a0b51cd.next.production+r7rot1) bookworm; urgency=medium
+
+  * r7 (SM-N770F): VideoOutput autoOrientation=false. Kamera preview yatay->dikey
+    donusunde yatayda takili kaliyordu; video-yuzeyine uygulanan yonelim compositor
+    output-transform ile birlikte sifirlanmiyordu. autoOrientation kapatilinca video
+    arayuzle simetrik doner (takilmaz), dikeyde videoflip 90r dik tutar. Kok neden:
+    device-info/GUNLUK.md G25.3.
+
+ -- Yunus Tan <yunus.tan@outlook.com.tr>  Sat, 25 Jul 2026 23:27:54 +0300

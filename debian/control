@@ -11,6 +11,7 @@ Build-Depends: cmake,
                qttools5-dev-tools,
                libz-dev,
                qtmultimedia5-dev,
+               qml-module-qtsensors,
                libgstreamer1.0-dev,
                pkgconf
 Standards-Version: 4.5.1
@@ -22,6 +23,7 @@ Pre-Depends: ${misc:Pre-Depends}
 Depends: ${misc:Depends},
          ${shlibs:Depends},
          qml-module-qtmultimedia,
+         qml-module-qtsensors,
          libqt5multimedia5-plugins, 
          qml-module-qtquick2, 
          qml-module-qtquick-controls2, 

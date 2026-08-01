@@ -122,7 +122,7 @@ ApplicationWindow {
         id: viewfinder
         anchors.fill: parent
         source: camera
-        autoOrientation: true
+        autoOrientation: false  // r7 fix: video-yuzeyi yonelimi donuste sifirlanmiyordu (preview yatayda takili kaliyordu); sabit transform ile arayuzle simetrik doner, dikeyde videoflip 90r dik tutar
 
         Rectangle {
             id: focusPointRect

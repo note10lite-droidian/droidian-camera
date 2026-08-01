@@ -12,6 +12,7 @@
 #include <QDateTime>
 #include <QStandardPaths>
 #include <QCoreApplication>
+#include <QTransform>
 
 QVideoFrame MyFilterRunnable::run(QVideoFrame *input, const QVideoSurfaceFormat &surfaceFormat, RunFlags flags) {
     Q_UNUSED(surfaceFormat);
@@ -28,7 +29,16 @@ QVideoFrame MyFilterRunnable::run(QVideoFrame *input, const QVideoSurfaceFormat 
         photoDir.cd("droidian-camera");
 
         QString filename = "image" + QDateTime::currentDateTime().toString("yyyyMMdd_hhmmsszzz") + ".jpg";
-        input->image().save(photoDir.filePath(filename));
+
+        // r7: yakalanan kareyi cihaz yonelimine gore dondur (preview ile ayni aci),
+        // boylece yatayda cekilen foto wide/landscape kaydolur, portrait kalmaz.
+        // Preview'deki VideoOutput.orientation yalnizca goruntuleme; kareye
+        // gomulmuyordu -> foto hep portrait cikiyordu.
+        QImage image = input->image();
+        if (m_rotation && *m_rotation != 0) {
+            image = image.transformed(QTransform().rotate(*m_rotation), Qt::SmoothTransformation);
+        }
+        image.save(photoDir.filePath(filename));
 
         *m_capture = false;
     }
@@ -36,10 +46,10 @@ QVideoFrame MyFilterRunnable::run(QVideoFrame *input, const QVideoSurfaceFormat 
     return *input;
 }
 
-CaptureFilter::CaptureFilter() : m_capture(false) {}
+CaptureFilter::CaptureFilter() : m_capture(false), m_rotation(0) {}
 
 QVideoFilterRunnable *CaptureFilter::createFilterRunnable() {
-    return new MyFilterRunnable(&m_capture);
+    return new MyFilterRunnable(&m_capture, &m_rotation);
 }
 
 void CaptureFilter::capture() {
